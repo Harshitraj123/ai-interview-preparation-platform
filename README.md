@@ -1,164 +1,139 @@
 <div align="center">
-  <h1>PrepPilot</h1>
-  <p><strong>AI-powered interview preparation, tailored to your profile and target role.</strong></p>
-  <p>Turn your resume and a job description into a focused plan for technical and behavioral interviews.</p>
-  <p>
-    <a href="https://github.com/Harshitraj123/ai-interview-preparation-platform">Repository</a>
-    ·
-    <a href="https://github.com/Harshitraj123/ai-interview-preparation-platform/issues">Report a bug</a>
-  </p>
-  <p>
-    <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=20232A" />
-    <img alt="Vite" src="https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white" />
-    <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white" />
-    <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" />
-    <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white" />
-    <img alt="Google GenAI" src="https://img.shields.io/badge/AI-Google%20GenAI-4285F4?logo=google&logoColor=white" />
-  </p>
+
+# PrepPilot
+
+**AI-powered interview preparation for a specific resume and target role**
+
+Transform candidate information and a job description into a structured preparation report, practice questions, skill-gap insights and a study roadmap.
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google-GenAI-4285F4?logo=google&logoColor=white)
+
+[Architecture](#architecture) · [Quick start](#quick-start) · [API](#api-reference) · [Integration status](#integration-status)
+
 </div>
 
 ---
 
-## ✨ Overview
+## Overview
 
-**PrepPilot** is a full-stack AI interview preparation platform built to help candidates prepare more deliberately for a target role. The backend accepts a resume and role information, uses Google GenAI to produce a structured preparation report, and stores reports for later review.
+PrepPilot is a full-stack application designed to help candidates prepare for interviews more systematically. Its backend extracts resume text, combines it with candidate context and a target job description, and requests a structured response from Google GenAI. Reports can be stored and revisited rather than generated as one-off chat messages.
 
-The goal is to bring role-fit insights, practice questions, skill-gap identification, and a practical study roadmap into one focused workflow.
+The repository contains the frontend and backend implementation. End-to-end browser integration requires additional validation and route alignment.
 
-> **Project status:** In active development. Core frontend and backend modules are present, but the complete browser-to-API workflow still needs end-to-end validation. See [Current status](#-current-status).
+## Features
 
-## 🚀 Features
-
-- **Account and session APIs** — registration, login, logout, and an authenticated profile endpoint.
-- **Resume parsing** — extracts readable text from uploaded PDF resumes (maximum 5 MB).
-- **AI-generated interview preparation** — creates a structured report with technical questions, behavioral questions, answer guidance, and question intent.
-- **Role-match estimate** — provides an indicative match score based on the supplied candidate profile and job description.
-- **Skill-gap analysis** — highlights areas to focus on, with severity levels.
-- **Preparation roadmap** — organizes recommended preparation tasks into a day-by-day plan.
-- **Saved reports** — persists interview reports in MongoDB and exposes endpoints to list and retrieve them.
-- **Tailored resume export** — includes a backend endpoint for generating a PDF resume from a saved report.
-- **Security-minded API defaults** — HTTP-only authentication cookies, password hashing, request rate limits, security headers, CORS configuration, and upload-size checks.
-
-**Important:** AI-generated scores and recommendations are estimates, not hiring predictions or guarantees. Always review generated content for accuracy.
-
-## 🧰 Tech Stack
-
-| Area | Technologies |
+| Feature | Purpose |
 | --- | --- |
-| Frontend | React 19, Vite 7, Sass |
-| Routing & API requests | React Router 7, Axios |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, Mongoose |
-| AI integration | Google GenAI SDK |
-| Resume processing | `pdf-parse` |
-| PDF generation | Puppeteer |
-| Authentication | JSON Web Tokens, HTTP-only cookies, `bcryptjs` |
-| API security | Helmet, CORS, `express-rate-limit`, Multer |
-| Configuration | dotenv |
+| Account management | Registration, login, logout and authenticated profile |
+| PDF resume ingestion | Extract text from a resume upload up to 5 MB |
+| Personalized questions | Technical and behavioral questions with answer guidance and intent |
+| Role-match estimate | Indicative alignment between candidate profile and job requirements |
+| Skill-gap analysis | Identify areas to prioritize during preparation |
+| Study roadmap | Organize preparation into actionable tasks |
+| Saved reports | MongoDB-backed interview history and report retrieval |
+| Resume PDF export | Generate a tailored resume from a saved report |
 
-## 🏗️ Architecture
+AI-generated assessments are preparation aids, not validated hiring predictions. Review generated resume content for accuracy before using it.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    C[Candidate] --> FE[React + Vite frontend]
-    FE -->|HTTP requests with cookies| API[Express REST API]
-    API <--> DB[(MongoDB)]
-    API --> PDF[PDF text extraction]
-    PDF --> API
-    API <--> AI[Google GenAI]
-    API --> OUT[Structured report / resume PDF]
-    OUT --> FE
+    C[Candidate] --> F[React and Vite UI]
+    F <-->|HTTP and session cookie| A[Express API]
+    A --> P[PDF text extraction]
+    P --> G[Google GenAI]
+    A <--> G
+    A <--> D[(MongoDB)]
+    A --> E[Puppeteer PDF export]
+    A --> R[Structured interview report]
+    R --> F
+    E --> F
 ```
 
-The diagram represents the intended application flow. Validate the complete integration locally before treating every path as production-ready.
+The API uses controllers, route handlers, middleware, models and an AI service. The diagram represents the intended interaction between the components.
 
-## 📁 Project Structure
+## Technology stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, Vite 7, React Router, Sass, Axios |
+| API | Node.js, Express 5 |
+| Persistence | MongoDB, Mongoose |
+| AI | Google GenAI SDK, structured JSON output |
+| Documents | pdf-parse, Puppeteer |
+| Authentication | JWT, HTTP-only cookies, bcryptjs |
+| Security middleware | Helmet, CORS, rate limiting, Multer |
+
+## Repository structure
 
 ```text
-ai-interview-preparation-platform/
+.
 ├── Backend/
 │   ├── server.js
 │   ├── package.json
 │   └── src/
 │       ├── app.js
 │       ├── config/
-│       │   └── database.js
 │       ├── controllers/
-│       │   ├── auth.controller.js
-│       │   └── interview.controller.js
 │       ├── middlewares/
 │       ├── models/
 │       ├── routes/
-│       └── services/
-│           └── ai.service.js
+│       └── services/ai.service.js
 ├── Frontend/
 │   ├── package.json
 │   ├── vite.config.js
 │   └── src/
-│       ├── App.jsx
 │       ├── app.routes.jsx
-│       └── features/
-│           ├── auth/
-│           └── interview/
-├── .gitignore
+│       ├── features/auth/
+│       ├── features/interview/
+│       └── style/
 └── README.md
 ```
 
-## ⚙️ Getting Started
+## Quick start
 
-### Prerequisites
-
-- Node.js and npm
-- A running MongoDB instance or a MongoDB Atlas connection string
-- A Google GenAI API key for AI-powered report generation
-
-### 1. Clone the repository
+**Requirements:** Node.js and npm compatible with Vite 7 and the backend dependencies, MongoDB, and a Google GenAI API key.
 
 ```bash
 git clone https://github.com/Harshitraj123/ai-interview-preparation-platform.git
 cd ai-interview-preparation-platform
 ```
 
-### 2. Configure the backend
-
-Install backend dependencies:
+### 1. Backend
 
 ```bash
 cd Backend
 npm install
 ```
 
-Create a file named `.env` inside the `Backend/` directory:
+Create a private `Backend/.env` file:
 
 ```dotenv
 PORT=3000
 FRONTEND_ORIGIN=http://localhost:5173
 MONGO_URI=mongodb://127.0.0.1:27017/preppilot
 JWT_SECRET=replace_with_a_long_random_secret
-GOOGLE_GENAI_API_KEY=your_google_genai_api_key
-# Optional: set this to a model available to your Google GenAI API key
-# GEMINI_MODEL=your_supported_model_name
+GOOGLE_GENAI_API_KEY=your_api_key
+GEMINI_MODEL=your_supported_model_name
 ```
 
-Replace the placeholders with your own local configuration. Do **not** commit the real `.env` file or share its values. The backend ignores environment files through its `.gitignore`.
-
-Start the API while your MongoDB instance is available:
+Choose a model that your API key can actually access; the repository's fallback model name may not be available. Start MongoDB and run:
 
 ```bash
 npm run dev
 ```
 
-The backend defaults to **http://localhost:3000**. Test the health endpoint at:
+Verify the API at http://localhost:3000/api/health.
 
-```text
-http://localhost:3000/api/health
-```
+### 2. Frontend
 
-A healthy response should identify the service and return `status: "ok"`.
-
-### 3. Start the frontend
-
-Open a second terminal from the repository root:
+In a second terminal, from the repository root:
 
 ```bash
 cd Frontend
@@ -166,73 +141,63 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually **http://localhost:5173**).
+Open the URL reported by Vite (usually http://localhost:5173). The current client uses a local API base URL of http://localhost:3000.
 
-The current frontend API services use `http://localhost:3000` as their base URL. Update the service configuration if you run the API at a different host or port.
+## API reference
 
-### 4. Run frontend checks
+The following routes are defined by the backend. Protected interview routes require the authentication cookie.
 
-From the `Frontend/` directory:
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Service health |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Establish session |
+| POST | `/api/auth/logout` | Invalidate session |
+| GET | `/api/auth/me` | Current authenticated user |
+| POST | `/api/interviews` | Generate and save report |
+| GET | `/api/interviews` | List user's reports |
+| GET | `/api/interviews/:reportId` | Retrieve report |
+| GET | `/api/interviews/:reportId/pdf` | Generate tailored resume PDF |
+
+Report generation accepts multipart fields `resume` (PDF), `selfDescription` and `jobDescription`. Preserve cookies when testing protected endpoints.
+
+## Integration status
+
+The backend and frontend currently use different interview endpoint conventions. In particular, the frontend service uses singular `/api/interview/` routes while the backend exposes plural `/api/interviews` routes. The report and PDF paths and PDF HTTP method also differ.
+
+Before demonstrating the full application, align [interview.api.js](Frontend/src/features/interview/services/interview.api.js) with [interview.routes.js](Backend/src/routes/interview.routes.js), then check response shapes and authentication behavior. This README documents the existing backend contract; it does not imply these code issues have been fixed.
+
+### Development checks
 
 ```bash
+# From Frontend/
 npm run lint
 npm run build
 ```
 
-These commands check the frontend lint rules and create a production build. They do not, by themselves, verify database connectivity or the full AI workflow.
+```bash
+# From Backend/
+npm test
+```
 
-## 🔌 Backend API
+The backend test script is present; meaningful automated coverage and successful end-to-end runs still need to be established.
 
-Base URL: `http://localhost:3000`
+## Security and privacy
 
-| Method | Endpoint | Purpose | Authentication |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Health check | No |
-| `POST` | `/api/auth/register` | Register an account | No |
-| `POST` | `/api/auth/login` | Sign in | No |
-| `POST` | `/api/auth/logout` | End the current session | Session cookie |
-| `GET` | `/api/auth/me` | Get the current user | Session cookie |
-| `POST` | `/api/interviews` | Generate and save an interview report | Session cookie |
-| `GET` | `/api/interviews` | List the current user's reports | Session cookie |
-| `GET` | `/api/interviews/:reportId` | Get a saved report | Session cookie |
-| `GET` | `/api/interviews/:reportId/pdf` | Download a tailored resume PDF | Session cookie |
+Keep secrets in environment variables, use strong JWT secrets, restrict allowed origins and enable secure cookie settings when deploying. The backend includes password hashing, request limiting, security headers and upload checks. These controls are not a substitute for security testing. Resumes may contain personal information; use synthetic examples for public demonstrations and review the AI provider's data-handling terms.
 
-The interview-generation endpoint accepts `multipart/form-data` with a PDF file in the `resume` field and text fields named `selfDescription` and `jobDescription`. The resume is limited to 5 MB.
+## Roadmap
 
-Authentication uses an HTTP-only cookie. When testing protected routes in an API client, preserve cookies between requests.
+- [ ] Align client routes and API response contracts
+- [ ] Validate registration, login, report generation and PDF export end to end
+- [ ] Add automated integration tests and error-state coverage
+- [ ] Externalize client API configuration
+- [ ] Document a verified deployment and demo
 
-## 🔐 Security & Privacy
+## Author
 
-- Keep API keys, JWT secrets, and database credentials in local environment variables.
-- Never commit `.env` files or real credentials.
-- Use a strong, unique `JWT_SECRET` outside local development.
-- Restrict `FRONTEND_ORIGIN` to the frontend origin used by your deployment.
-- Treat AI-generated output as untrusted and verify its content before relying on it.
-- Avoid uploading resumes containing information you do not want processed by the application or its configured AI provider.
+**Harshit Raj** — Full-Stack Development · Generative AI · AI Engineering
 
-## 🧭 Current Status
+[GitHub](https://github.com/Harshitraj123) · [LinkedIn](https://www.linkedin.com/in/harshitraj010204)
 
-This project is actively being developed. Before using it as a live service, validate the complete registration and login flow, frontend/API route alignment, report generation, PDF export, error handling, and deployment configuration.
-
-## 🛣️ Roadmap
-
-- [ ] Validate and stabilize all end-to-end frontend/backend flows
-- [ ] Add automated backend and frontend tests
-- [ ] Improve client-side form validation and loading/error states
-- [ ] Add interview history filters and richer progress analytics
-- [ ] Move API base URLs into environment-specific frontend configuration
-- [ ] Add deployment instructions and a live demo when available
-
-## 👨‍💻 Author
-
-**Harshit Raj** — Computer Science & Engineering
-
-- GitHub: [@Harshitraj123](https://github.com/Harshitraj123)
-- Project: [ai-interview-preparation-platform](https://github.com/Harshitraj123/ai-interview-preparation-platform)
-- LinkedIn: [Harshit Raj](https://www.linkedin.com/in/harshitraj010204)
-
----
-
-<div align="center">
-  <sub>Built as a learning and portfolio project. AI outputs should be reviewed by the user and are not a substitute for professional hiring guidance.</sub>
-</div>
+Built as a portfolio and learning project. No formal open-source license is currently included.
